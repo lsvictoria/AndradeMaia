@@ -1,5 +1,5 @@
 <!--
-  ANDRADE MAIA ADVOGADOS — Dashboard Financeiro 2025 vs 2024
+  ANDRADE MAIA ADVOGADOS — Dashboard Financeiro 2025 vs 2024 (com filtros: período, tipo, cliente, matéria, categoria, custos)
   Zero dependências externas · Compatível SharePoint Online
   Para incorporar: Embed web part → <iframe src="URL" width="100%" height="100vh" frameborder="0">
 -->
@@ -16,7 +16,7 @@
   --wh:#FFF;--of:#EFEFEF;
   --gr:#22C55E;--re:#EF4444;--bl:#1E6FDE;--ye:#F59E0B;--pu:#8B5CF6;
   --fh:'Montserrat',Arial,sans-serif;--fb:'Poppins',Arial,sans-serif;
-  --hh:48px; --th:38px; --ch:calc(100vh - var(--hh) - var(--th) - 4px);
+  --hh:48px; --th:38px; --fb2:auto; --ch:calc(100vh - var(--hh) - var(--th) - var(--fbh,46px) - 4px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--k);color:var(--wh);font-family:var(--fb);font-size:12px}
@@ -44,6 +44,20 @@ html,body{height:100%;overflow:hidden;background:var(--k);color:var(--wh);font-f
 .tab{padding:8px 18px;font-family:var(--fh);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gm);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;transition:.15s;white-space:nowrap}
 .tab:hover{color:var(--of)}
 .tab.active{color:var(--or);border-bottom-color:var(--or)}
+/* ── FILTROS ── */
+.fbar{background:var(--kd);border-bottom:1px solid var(--gd);padding:6px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;flex-shrink:0;min-height:46px}
+.fgrp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fgrp[hidden]{display:none}
+.flbl{font-size:9px;font-family:var(--fh);font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gl)}
+.fsel{background:var(--ks);color:var(--wh);border:1px solid var(--gd);border-radius:3px;padding:3px 6px;font-family:var(--fh);font-size:10px;cursor:pointer}
+.fsel:focus,.chip:focus-visible,.fclear:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+.chip{background:var(--ks);color:var(--gl);border:1px solid var(--gd);border-radius:12px;padding:3px 10px;font-family:var(--fh);font-size:9px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+.chip:hover{color:var(--of);border-color:var(--gm)}
+.chip.on{background:rgba(255,65,20,.15);color:var(--or);border-color:var(--or)}
+.fclear{margin-left:auto;background:transparent;color:var(--gl);border:1px solid var(--gd);border-radius:3px;padding:3px 10px;font-family:var(--fh);font-size:9px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.6px}
+.fclear:hover{color:var(--or);border-color:var(--or)}
+.fnote{font-size:9px;color:var(--gl);font-style:italic}
+.fcount{display:inline-block;min-width:16px;text-align:center;background:var(--or);color:#000;border-radius:8px;font-size:9px;font-weight:700;padding:0 5px;margin-left:6px}
 /* ── CONTENT ── */
 .content{height:var(--ch);overflow-y:auto;overflow-x:hidden;padding:10px 14px;display:none}
 .content.active{display:block}
@@ -119,6 +133,22 @@ tr:hover td{background:rgba(255,65,20,.04)}
   <button class="tab active" onclick="sw('receitas',this)">▶ Receitas</button>
   <button class="tab" onclick="sw('despesas',this)">▼ Despesas</button>
   <button class="tab" onclick="sw('modelo',this)">◈ Demonstrativo</button>
+</div>
+
+<div class="fbar" id="fbar" role="group" aria-label="Filtros">
+  <div class="fgrp">
+    <span class="flbl">Período</span>
+    <select class="fsel" id="fFrom" aria-label="Mês inicial" onchange="onPeriod('from')"></select>
+    <span class="flbl">até</span>
+    <select class="fsel" id="fTo" aria-label="Mês final" onchange="onPeriod('to')"></select>
+  </div>
+  <div class="fgrp" data-ftab="receitas"><span class="flbl">Tipo</span><span id="chTipo"></span></div>
+  <div class="fgrp" data-ftab="receitas"><span class="flbl">Cliente</span><span id="chCli"></span></div>
+  <div class="fgrp" data-ftab="receitas"><span class="flbl">Matéria</span><span id="chMat"></span></div>
+  <div class="fgrp" data-ftab="receitas"><span class="fnote">Cliente e matéria: total Jan–Jul, sem corte por mês</span></div>
+  <div class="fgrp" data-ftab="despesas" hidden><span class="flbl">Categoria</span><span id="chCat"></span></div>
+  <div class="fgrp" data-ftab="modelo" hidden><span class="flbl">Custos no gráfico</span><span id="chCus"></span></div>
+  <button class="fclear" id="fClear" onclick="clearFilters()">Limpar filtros<span class="fcount" id="fCount" style="display:none">0</span></button>
 </div>
 
 <div id="tip"></div>
@@ -228,7 +258,7 @@ tr:hover td{background:rgba(255,65,20,.04)}
     </div>
   </div>
   <div class="card">
-    <div class="ct">DRE — AEGEA · Jan–Jul 2025 vs 2024</div><div class="sep"></div>
+    <div class="ct">DRE — AEGEA · <span id="dreP">Jan–Jul</span> 2025 vs 2024</div><div class="sep"></div>
     <div class="twrap"><table id="tblM"></table></div>
   </div>
 </div>
@@ -249,20 +279,21 @@ const bCls=v=>v>0.005?'up':v<-0.005?'dn':'fl';
 const bClsInv=v=>v<-0.005?'up':v>0.005?'dn':'fl'; // for despesas (less=better)
 
 // ── DATA 2025 ───────────────────────────────────────────────────────
-const M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul'];
-const R25={
+const M_ALL=['Jan','Fev','Mar','Abr','Mai','Jun','Jul'];
+let M=M_ALL.slice();
+const R25_RAW={
   hon:[4557945,5179984,4752198,5057351,5318193,4886314,4314349],
   ext:[116931,72483,485036,214013,70830,76100,171431],
   exit:[0,4856634,1393489,0,0,2080399,0],
 };
-const D25={
+const D25_RAW={
   Pessoal:[1285238,1428755,1413291,1437951,1527267,1469563,1446426],
   Jurídico:[51122,1074829,2140005,254619,92100,53640,89944],
   TI:[26823,26310,62061,27741,28137,34540,45040],
   Adm:[1927,2326,1768,1573,7302,6400,6243],
   'Mkt':[0,0,0,0,946,0,0],
 };
-const DRE25={
+const DRE25_RAW={
   rb:[296272,304752,341136,255854,246164,248082,259802],
   imp:[43048,44280,49567,37176,35768,36046,37749],
   rl:[253223,260472,291569,218679,210397,212036,222052],
@@ -272,38 +303,115 @@ const DRE25={
   out:[339,196,3201,151,461,118,2313],
   mb:[203491,208072,229496,172698,151758,156652,157173],
 };
-const RC25={'AEGEA':32499131,'HMV':5964082,'COLOMBO':2761057,'BRASKEM':2379409};
-const RM25={'Trabalhista':18958880,'Cível':14342223,'Tributário':10302577};
+const RC25_RAW={'AEGEA':32499131,'HMV':5964082,'COLOMBO':2761057,'BRASKEM':2379409};
+const RM25_RAW={'Trabalhista':18958880,'Cível':14342223,'Tributário':10302577};
 
 // ── DATA 2024 (simulado: receita -10%, despesa -15%) ─────────────────
 const scale=(arr,f)=>arr.map(v=>Math.round(v*f));
-const R24={hon:scale(R25.hon,.9),ext:scale(R25.ext,.9),exit:scale(R25.exit,.9)};
-const D24={};Object.keys(D25).forEach(k=>D24[k]=scale(D25[k],.85));
-const DRE24={
-  rb:scale(DRE25.rb,.9),imp:scale(DRE25.imp,.9),rl:scale(DRE25.rl,.9),
-  cap:scale(DRE25.cap,.85),pes:scale(DRE25.pes,.85),cor:scale(DRE25.cor,.85),
-  out:scale(DRE25.out,.85),mb:scale(DRE25.mb,.9),
+const R24_RAW={hon:scale(R25_RAW.hon,.9),ext:scale(R25_RAW.ext,.9),exit:scale(R25_RAW.exit,.9)};
+const D24_RAW={};Object.keys(D25_RAW).forEach(k=>D24_RAW[k]=scale(D25_RAW[k],.85));
+const DRE24_RAW={
+  rb:scale(DRE25_RAW.rb,.9),imp:scale(DRE25_RAW.imp,.9),rl:scale(DRE25_RAW.rl,.9),
+  cap:scale(DRE25_RAW.cap,.85),pes:scale(DRE25_RAW.pes,.85),cor:scale(DRE25_RAW.cor,.85),
+  out:scale(DRE25_RAW.out,.85),mb:scale(DRE25_RAW.mb,.9),
 };
-const RC24=Object.fromEntries(Object.entries(RC25).map(([k,v])=>[k,Math.round(v*.9)]));
-const RM24=Object.fromEntries(Object.entries(RM25).map(([k,v])=>[k,Math.round(v*.9)]));
+const RC24_RAW=Object.fromEntries(Object.entries(RC25_RAW).map(([k,v])=>[k,Math.round(v*.9)]));
+const RM24_RAW=Object.fromEntries(Object.entries(RM25_RAW).map(([k,v])=>[k,Math.round(v*.9)]));
+
+// ── DADOS FILTRADOS (recalculados por applyFilters) ──────────────────
+let R25,R24,D25,D24,DRE25,DRE24,RC25,RC24,RM25,RM24;
+let recTot25,recTot24,recV25,recV24,desTot25,desTot24;
 
 // ── STATE ────────────────────────────────────────────────────────────
 let showCmp=false;
 let activeTab='receitas';
 
+// ── FILTROS ──────────────────────────────────────────────────────────
+const TIPOS=[['hon','Honorários'],['exit','Êxitos'],['ext','Extras']];
+const CATS=Object.keys(D25_RAW);
+const CLIS=Object.keys(RC25_RAW), MATS=Object.keys(RM25_RAW);
+const CUSTOS=[['pes','Pessoal'],['cor','Corresp.'],['cap','Captação'],['out','Outros']];
+const CATCOL={Pessoal:'#FF4114',Jurídico:'#1E6FDE',TI:'#22C55E',Adm:'#F59E0B',Mkt:'#8B5CF6'};
+let F;
+function defaults(){return{from:0,to:M_ALL.length-1,tipo:new Set(TIPOS.map(t=>t[0])),cli:new Set(CLIS),mat:new Set(MATS),cat:new Set(CATS),cus:new Set(CUSTOS.map(c=>c[0]))}}
+F=defaults();
+
+const sl=a=>a.slice(F.from,F.to+1);
+const pick=(obj,keys)=>Object.fromEntries(Object.entries(obj).filter(([k])=>keys.has(k)));
+function slObj(o){return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,sl(v)]))}
+function zeroUnsel(o){const r={};Object.keys(o).forEach(k=>{r[k]=F.tipo.has(k)?o[k]:o[k].map(()=>0)});return r}
+
+function applyFilters(){
+  M=sl(M_ALL);
+  const r25=slObj(R25_RAW),r24=slObj(R24_RAW);
+  R25=zeroUnsel(r25);R24=zeroUnsel(r24);
+  D25=slObj(pick(D25_RAW,F.cat));D24=slObj(pick(D24_RAW,F.cat));
+  DRE25=slObj(DRE25_RAW);DRE24=slObj(DRE24_RAW);
+  RC25=pick(RC25_RAW,F.cli);RC24=pick(RC24_RAW,F.cli);
+  RM25=pick(RM25_RAW,F.mat);RM24=pick(RM24_RAW,F.mat);
+  // receita total do período (sem filtro de tipo) — usada em Despesas
+  recTot25=M.map((_,i)=>r25.hon[i]+r25.ext[i]+r25.exit[i]);
+  recTot24=M.map((_,i)=>r24.hon[i]+r24.ext[i]+r24.exit[i]);
+  // receita conforme tipos escolhidos — usada em Receitas
+  recV25=M.map((_,i)=>R25.hon[i]+R25.ext[i]+R25.exit[i]);
+  recV24=M.map((_,i)=>R24.hon[i]+R24.ext[i]+R24.exit[i]);
+  desTot25=M.map((_,i)=>Object.values(D25).reduce((s,a)=>s+a[i],0));
+  desTot24=M.map((_,i)=>Object.values(D24).reduce((s,a)=>s+a[i],0));
+}
+
+function chips(elId,items,set,key){
+  const el=document.getElementById(elId);
+  el.innerHTML=items.map(([v,l])=>`<button class="chip${set.has(v)?' on':''}" aria-pressed="${set.has(v)}" onclick="toggleChip('${key}','${v}')">${l}</button>`).join(' ');
+}
+function toggleChip(key,v){
+  const set=F[key];
+  if(set.has(v)){if(set.size===1)return;set.delete(v)}else set.add(v);
+  onFilters();
+}
+function fillSel(id){
+  const el=document.getElementById(id);
+  el.innerHTML=M_ALL.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+}
+function onPeriod(which){
+  const f=+document.getElementById('fFrom').value,t=+document.getElementById('fTo').value;
+  if(which==='from'){F.from=f;if(F.to<f)F.to=f}else{F.to=t;if(F.from>t)F.from=t}
+  onFilters();
+}
+function clearFilters(){F=defaults();onFilters()}
+function activeCount(){
+  const d=defaults();let n=0;
+  if(F.from!==d.from||F.to!==d.to)n++;
+  [['tipo',TIPOS.length],['cli',CLIS.length],['mat',MATS.length],['cat',CATS.length],['cus',CUSTOS.length]].forEach(([k,len])=>{if(F[k].size!==len)n++});
+  return n;
+}
+function periodText(){return F.from===F.to?M_ALL[F.from]:M_ALL[F.from]+'–'+M_ALL[F.to]}
+function renderFilterUI(){
+  document.getElementById('fFrom').value=F.from;
+  document.getElementById('fTo').value=F.to;
+  chips('chTipo',TIPOS,F.tipo,'tipo');
+  chips('chCli',CLIS.map(c=>[c,c]),F.cli,'cli');
+  chips('chMat',MATS.map(c=>[c,c]),F.mat,'mat');
+  chips('chCat',CATS.map(c=>[c,c]),F.cat,'cat');
+  chips('chCus',CUSTOS,F.cus,'cus');
+  document.querySelectorAll('[data-ftab]').forEach(g=>{g.hidden=g.dataset.ftab!==activeTab});
+  const n=activeCount(),c=document.getElementById('fCount');
+  c.textContent=n;c.style.display=n?'':'none';
+  document.getElementById('periodoLbl').textContent=periodText()+' '+(showCmp?'2025 vs 2024':'2025');
+  document.querySelector('.hdr p').textContent=periodText()+' · Confidencial · klit.com.br';
+  const bar=document.getElementById('fbar');
+  document.documentElement.style.setProperty('--fbh',bar.offsetHeight+'px');
+}
+function onFilters(){applyFilters();renderFilterUI();renders[activeTab]()}
+
 function onToggle(){
   showCmp=document.getElementById('togCmp').checked;
   document.getElementById('togYrLbl').style.display=showCmp?'':'none';
-  document.getElementById('periodoLbl').textContent=showCmp?'2025 vs 2024':'2025';
   rerender();
 }
 
 // computed totals
 const tot=(arr)=>arr.reduce((a,b)=>a+b,0);
-const recTot25=M.map((_,i)=>R25.hon[i]+R25.ext[i]+R25.exit[i]);
-const recTot24=M.map((_,i)=>R24.hon[i]+R24.ext[i]+R24.exit[i]);
-const desTot25=M.map((_,i)=>Object.values(D25).reduce((s,a)=>s+a[i],0));
-const desTot24=M.map((_,i)=>Object.values(D24).reduce((s,a)=>s+a[i],0));
+applyFilters();
 
 // ── TOOLTIP ─────────────────────────────────────────────────────────
 const tip=document.getElementById('tip');
@@ -427,6 +535,7 @@ function dnut(id,labels,values,colors){
   const{c,ctx,W,H}=cv;
   const cx=W/2,cy=H/2,r=Math.min(W,H)*.38,inn=r*.56;
   const tot=values.reduce((a,b)=>a+b,0);
+  if(!tot){ctx.fillStyle=P.gl;ctx.font='10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Sem valores no filtro',cx,cy);c.onmousemove=null;return;}
   let ang=-Math.PI/2;
   const hits=[];
   values.forEach((v,i)=>{
@@ -494,7 +603,8 @@ function line(id,labels,datasets){
   const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
   const maxV=Math.max(...datasets.flatMap(d=>d.data),1)*1.12;
   drawGrid(ctx,W,H,pad,maxV,4);
-  const px=(i)=>pad.l+i*(cW/(labels.length-1));
+  const dn=Math.max(labels.length-1,1);
+  const px=(i)=>labels.length>1?pad.l+i*(cW/dn):pad.l+cW/2;
   const py=(v)=>pad.t+cH*(1-v/maxV);
   datasets.forEach(ds=>{
     const pts=ds.data.map((v,i)=>({x:px(i),y:py(v)}));
@@ -516,7 +626,7 @@ function line(id,labels,datasets){
   c.onmousemove=ev=>{
     const r=c.getBoundingClientRect();
     const mx=ev.clientX-r.left;
-    const idx=Math.round((mx-pad.l)/(cW/(labels.length-1)));
+    const idx=labels.length>1?Math.round((mx-pad.l)/(cW/dn)):0;
     if(idx>=0&&idx<labels.length){
       const lines=[`<b>${labels[idx]}</b>`];
       datasets.forEach(d=>lines.push(`${d.label}: <b>${fBRL(d.data[idx])}</b>`));
@@ -544,22 +654,22 @@ function kpi(elId,cards){
 
 // ── RENDER RECEITAS ──────────────────────────────────────────────────
 function renderR(){
-  const ytd25=tot(recTot25),ytd24=tot(recTot24);
+  const ytd25=tot(recV25),ytd24=tot(recV24);
   const honYtd=tot(R25.hon),exitYtd=tot(R25.exit),extYtd=tot(R25.ext);
   kpi('kpiR',[
-    {l:'Receita YTD 2025',v:fM(ytd25),v2:showCmp?fM(ytd24):null,diff:showCmp?(ytd25-ytd24)/ytd24:null,cls:'a',vc:'or'},
-    {l:'Média Mensal',v:fM(ytd25/7),v2:showCmp?fM(ytd24/7):null,diff:showCmp?(ytd25-ytd24)/ytd24:null},
+    {l:'Receita no período',v:fM(ytd25),v2:showCmp?fM(ytd24):null,diff:showCmp?(ytd25-ytd24)/ytd24:null,cls:'a',vc:'or'},
+    {l:'Média Mensal',v:fM(ytd25/M.length),v2:showCmp?fM(ytd24/M.length):null,diff:showCmp?(ytd25-ytd24)/ytd24:null},
     {l:'Honorários',v:fM(honYtd),v2:showCmp?fM(tot(R24.hon)):null,diff:showCmp?(honYtd-tot(R24.hon))/tot(R24.hon):null,cls:'p'},
     {l:'Êxitos',v:fM(exitYtd),v2:showCmp?fM(tot(R24.exit)):null,diff:showCmp?(exitYtd-tot(R24.exit))/tot(R24.exit):null},
     {l:'Extras',v:fM(extYtd),v2:showCmp?fM(tot(R24.ext)):null,diff:null},
-    {l:'Maior Mês',v:fM(Math.max(...recTot25)),v2:showCmp?fM(Math.max(...recTot24)):null,diff:null,cls:'p'},
+    {l:'Maior mês',v:fM(Math.max(...recV25)),v2:showCmp?fM(Math.max(...recV24)):null,diff:null,cls:'p'},
   ]);
 
   // Grouped bar 2025 vs 2024
   if(showCmp){
     gBar('cRM',M,[
-      {label:'2025',data:recTot25,color:P.or},
-      {label:'2024 sim',data:recTot24,color:P.bl},
+      {label:'2025',data:recV25,color:P.or},
+      {label:'2024 sim',data:recV24,color:P.bl},
     ]);
     leg('lgRM',[{c:P.or,l:'2025'},{c:P.bl,l:'2024 simulado'}]);
   } else {
@@ -587,25 +697,27 @@ function renderR(){
   dnut('cRMat',mat.map(x=>x[0]),mat.map(x=>x[1]),[P.bl,P.or,P.ye]);
   leg('lgRMat',mat.map((x,i)=>({c:[P.bl,P.or,P.ye][i],l:x[0]})));
 
+  document.querySelector('#tab-receitas .g2 .card:nth-child(1) .cs').textContent='Total Jan–Jul · sem corte por mês';
+  document.querySelector('#tab-receitas .g2 .card:nth-child(2) .cs').textContent='Total Jan–Jul · sem corte por mês';
   buildTblR();
 }
 
 // ── RENDER DESPESAS ──────────────────────────────────────────────────
 function renderD(){
   const ytd25=tot(desTot25),ytd24=tot(desTot24);
-  const pesYtd=tot(D25.Pessoal),pesYtd24=tot(D24.Pessoal);
-  const cob25=(tot(recTot25)/ytd25).toFixed(1),cob24=(tot(recTot24)/ytd24).toFixed(1);
+  const pesYtd=tot(D25.Pessoal||[]),pesYtd24=tot(D24.Pessoal||[]);
+  const cob25=ytd25?(tot(recTot25)/ytd25).toFixed(1):'—',cob24=ytd24?(tot(recTot24)/ytd24).toFixed(1):'—';
   kpi('kpiD',[
-    {l:'Despesas YTD 2025',v:fM(ytd25),v2:showCmp?fM(ytd24):null,diff:showCmp?(ytd25-ytd24)/ytd24:null,cls:'n'},
-    {l:'Média Mensal',v:fM(ytd25/7),v2:showCmp?fM(ytd24/7):null,diff:showCmp?(ytd25-ytd24)/ytd24:null},
-    {l:'% Pessoal',v:`${(pesYtd/ytd25*100).toFixed(0)}%`,v2:showCmp?`${(pesYtd24/ytd24*100).toFixed(0)}%`:null,diff:null},
-    {l:'Cobertura Rec/Des',v:`${cob25}×`,v2:showCmp?`${cob24}×`:null,diff:null,cls:'p'},
+    {l:'Despesas no período',v:fM(ytd25),v2:showCmp?fM(ytd24):null,diff:showCmp?(ytd25-ytd24)/ytd24:null,cls:'n'},
+    {l:'Média Mensal',v:fM(ytd25/M.length),v2:showCmp?fM(ytd24/M.length):null,diff:showCmp?(ytd25-ytd24)/ytd24:null},
+    {l:'% Pessoal',v:ytd25?`${(pesYtd/ytd25*100).toFixed(0)}%`:'—',v2:showCmp?`${ytd24?(pesYtd24/ytd24*100).toFixed(0):0}%`:null,diff:null},
+    {l:'Cobertura Rec/Des',v:ytd25?`${cob25}×`:'—',v2:showCmp?`${cob24}×`:null,diff:null,cls:'p'},
     {l:'Maior Mês',v:fM(Math.max(...desTot25)),v2:showCmp?fM(Math.max(...desTot24)):null,diff:null,cls:'n'},
-    {l:'Categorias',v:'5',diff:null},
+    {l:'Categorias',v:String(Object.keys(D25).length),diff:null},
   ]);
 
   const cats=Object.keys(D25);
-  const pal=[P.or,P.bl,P.gr,P.ye,P.pu];
+  const pal=cats.map(k=>CATCOL[k]);
 
   if(showCmp){
     gBar('cDM',M,[
@@ -628,8 +740,8 @@ function renderD(){
   leg('lgRvD',[{c:P.or,l:'Receita'},{c:P.re,l:'Despesas'}]);
 
   // % despesa/receita 2025 vs 2024
-  const pct25=M.map((_,i)=>desTot25[i]/recTot25[i]);
-  const pct24=M.map((_,i)=>desTot24[i]/recTot24[i]);
+  const pct25=M.map((_,i)=>recTot25[i]?desTot25[i]/recTot25[i]:0);
+  const pct24=M.map((_,i)=>recTot24[i]?desTot24[i]/recTot24[i]:0);
   if(showCmp){
     gBar('cDPct',M,[
       {label:'2025',data:pct25,color:P.or},
@@ -648,14 +760,14 @@ function renderD(){
 function renderM(){
   const ytdMb25=tot(DRE25.mb),ytdMb24=tot(DRE24.mb);
   const ytdRb25=tot(DRE25.rb),ytdRb24=tot(DRE24.rb);
-  const mPct25=ytdMb25/ytdRb25,mPct24=ytdMb24/ytdRb24;
+  const mPct25=ytdRb25?ytdMb25/ytdRb25:0,mPct24=ytdRb24?ytdMb24/ytdRb24:0;
   kpi('kpiM',[
-    {l:'Rec. Bruta YTD 2025',v:fK(ytdRb25),v2:showCmp?fK(ytdRb24):null,diff:showCmp?(ytdRb25-ytdRb24)/ytdRb24:null,cls:'a',vc:'or'},
-    {l:'Rec. Líquida YTD',v:fK(tot(DRE25.rl)),v2:showCmp?fK(tot(DRE24.rl)):null,diff:showCmp?(tot(DRE25.rl)-tot(DRE24.rl))/tot(DRE24.rl):null},
-    {l:'Margem Bruta YTD',v:fK(ytdMb25),v2:showCmp?fK(ytdMb24):null,diff:showCmp?(ytdMb25-ytdMb24)/ytdMb24:null,cls:'p',vc:'gr'},
+    {l:'Rec. Bruta no período',v:fK(ytdRb25),v2:showCmp?fK(ytdRb24):null,diff:showCmp?(ytdRb25-ytdRb24)/ytdRb24:null,cls:'a',vc:'or'},
+    {l:'Rec. Líquida',v:fK(tot(DRE25.rl)),v2:showCmp?fK(tot(DRE24.rl)):null,diff:showCmp?(tot(DRE25.rl)-tot(DRE24.rl))/tot(DRE24.rl):null},
+    {l:'Margem Bruta',v:fK(ytdMb25),v2:showCmp?fK(ytdMb24):null,diff:showCmp?(ytdMb25-ytdMb24)/ytdMb24:null,cls:'p',vc:'gr'},
     {l:'Margem % Média',v:fP2(mPct25),v2:showCmp?fP2(mPct24):null,diff:showCmp?(mPct25-mPct24):null,cls:'p'},
-    {l:'Impostos YTD',v:fK(tot(DRE25.imp)),v2:showCmp?fK(tot(DRE24.imp)):null,diff:null,cls:'n'},
-    {l:'Pessoal YTD',v:fK(tot(DRE25.pes)),v2:showCmp?fK(tot(DRE24.pes)):null,diff:null},
+    {l:'Impostos',v:fK(tot(DRE25.imp)),v2:showCmp?fK(tot(DRE24.imp)):null,diff:null,cls:'n'},
+    {l:'Pessoal',v:fK(tot(DRE25.pes)),v2:showCmp?fK(tot(DRE24.pes)):null,diff:null},
   ]);
 
   // Line: Rec Bruta + Margem — 2025 vs 2024
@@ -676,13 +788,9 @@ function renderM(){
     leg('lgDL',[{c:P.or,l:'Rec. Bruta'},{c:P.bl,l:'Rec. Líquida'},{c:P.gr,l:'Margem'}]);
   }
 
-  sBar('cDC',M,[
-    {label:'Pessoal',data:showCmp?DRE24.pes:DRE25.pes,color:P.or},
-    {label:'Corresp.',data:showCmp?DRE24.cor:DRE25.cor,color:P.bl},
-    {label:'Captação',data:showCmp?DRE24.cap:DRE25.cap,color:P.ye},
-    {label:'Outros',data:showCmp?DRE24.out:DRE25.out,color:P.gr},
-  ]);
-  leg('lgDC',[{c:P.or,l:'Pessoal'},{c:P.bl,l:'Corresp.'},{c:P.ye,l:'Captação'},{c:P.gr,l:'Outros'}]);
+  const cdef=[['pes','Pessoal',P.or],['cor','Corresp.',P.bl],['cap','Captação',P.ye],['out','Outros',P.gr]].filter(c=>F.cus.has(c[0]));
+  sBar('cDC',M,cdef.map(([k,l,col])=>({label:l,data:(showCmp?DRE24:DRE25)[k],color:col})));
+  leg('lgDC',cdef.map(([k,l,col])=>({c:col,l})));
 
   // Margem % grouped 2025 vs 2024
   const mp25=M.map((_,i)=>DRE25.mb[i]/DRE25.rb[i]);
@@ -705,6 +813,7 @@ function renderM(){
   ]);
   leg('lgDeco',[{c:P.gr,l:'Margem'},{c:P.or,l:'Custos diretos'},{c:P.re,l:'Impostos'}]);
 
+  document.getElementById('dreP').textContent=periodText();
   buildTblM();
 }
 
@@ -716,27 +825,27 @@ function buildTblR(){
   let h=`<tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>`;
   let b='';
   M.forEach((m,i)=>{
-    const t25=recTot25[i],t24=recTot24[i],prev=i>0?recTot25[i-1]:null;
-    const mom=prev?(t25-prev)/prev:null;
-    const yoy=showCmp?(t25-t24)/t24:null;
+    const t25=recV25[i],t24=recV24[i],prev=i>0?recV25[i-1]:null;
+    const mom=prev?(t25-prev)/prev:null; // prev=0 => Infinity tratado abaixo
+    const yoy=showCmp&&t24?(t25-t24)/t24:null;
     b+=`<tr>
       <td><b>${m}</b></td>
-      <td class="tr">${fBRL(R25.hon[i])}</td>
+      <td class="tr">${R25.hon[i]?fBRL(R25.hon[i]):'—'}</td>
       <td class="tr">${R25.exit[i]?fBRL(R25.exit[i]):'—'}</td>
       <td class="tr">${R25.ext[i]?fBRL(R25.ext[i]):'—'}</td>
       <td class="tr" style="color:${P.or};font-weight:700">${fBRL(t25)}</td>
-      ${showCmp?`<td class="tr" style="color:${P.bl}">${fBRL(t24)}</td><td class="tr"><span style="color:${yoy>0?P.gr:P.re};font-weight:700">${fPct(yoy)}</span></td>`:''}
-      <td class="tr">${mom!=null?`<span style="color:${mom>0?P.gr:P.re};font-size:9px">${fPct(mom)}</span>`:'—'}</td>
+      ${showCmp?`<td class="tr" style="color:${P.bl}">${fBRL(t24)}</td><td class="tr">${t24?`<span style="color:${yoy>0?P.gr:P.re};font-weight:700">${fPct(yoy)}</span>`:'—'}</td>`:''}
+      <td class="tr">${mom!=null&&isFinite(mom)?`<span style="color:${mom>0?P.gr:P.re};font-size:9px">${fPct(mom)}</span>`:'—'}</td>
     </tr>`;
   });
-  const ytd25=tot(recTot25),ytd24=tot(recTot24);
+  const ytd25=tot(recV25),ytd24=tot(recV24);
   b+=`<tr style="font-weight:700;background:#111">
-    <td><span class="pill">YTD</span></td>
+    <td><span class="pill">Total</span></td>
     <td class="tr">${fBRL(tot(R25.hon))}</td>
     <td class="tr">${fBRL(tot(R25.exit))}</td>
     <td class="tr">${fBRL(tot(R25.ext))}</td>
     <td class="tr" style="color:${P.or}">${fBRL(ytd25)}</td>
-    ${showCmp?`<td class="tr" style="color:${P.bl}">${fBRL(ytd24)}</td><td class="tr"><span style="color:${P.gr};font-weight:700">${fPct((ytd25-ytd24)/ytd24)}</span></td>`:''}
+    ${showCmp?`<td class="tr" style="color:${P.bl}">${fBRL(ytd24)}</td><td class="tr"><span style="color:${P.gr};font-weight:700">${ytd24?fPct((ytd25-ytd24)/ytd24):'—'}</span></td>`:''}
     <td class="tr">—</td>
   </tr>`;
   t.innerHTML=`<thead>${h}</thead><tbody>${b}</tbody>`;
@@ -751,20 +860,20 @@ function buildTblD(){
   let b='';
   M.forEach((m,i)=>{
     const t25=desTot25[i],t24=desTot24[i];
-    const yoy=showCmp?(t25-t24)/t24:null;
+    const yoy=showCmp&&t24?(t25-t24)/t24:null;
     b+=`<tr>
       <td><b>${m}</b></td>
       ${cats.map(k=>`<td class="tr">${D25[k][i]?fBRL(D25[k][i]):'—'}</td>`).join('')}
       <td class="tr" style="color:${P.re};font-weight:700">${fBRL(t25)}</td>
-      ${showCmp?`<td class="tr" style="color:${P.bl}">${fBRL(t24)}</td><td class="tr"><span style="color:${yoy<0?P.gr:P.re};font-size:9px">${fPct(yoy)}</span></td>`:''}
+      ${showCmp?`<td class="tr" style="color:${P.bl}">${fBRL(t24)}</td><td class="tr">${yoy!=null?`<span style="color:${yoy<0?P.gr:P.re};font-size:9px">${fPct(yoy)}</span>`:'—'}</td>`:''}
     </tr>`;
   });
   const ytd25=tot(desTot25),ytd24=tot(desTot24);
   b+=`<tr style="font-weight:700;background:#111">
-    <td><span class="pill">YTD</span></td>
+    <td><span class="pill">Total</span></td>
     ${cats.map(k=>`<td class="tr">${fBRL(tot(D25[k]))}</td>`).join('')}
     <td class="tr" style="color:${P.re}">${fBRL(ytd25)}</td>
-    ${showCmp?`<td class="tr" style="color:${P.bl}">${fBRL(ytd24)}</td><td class="tr"><span style="color:${P.gr};font-weight:700">${fPct((ytd25-ytd24)/ytd24)}</span></td>`:''}
+    ${showCmp?`<td class="tr" style="color:${P.bl}">${fBRL(ytd24)}</td><td class="tr"><span style="color:${P.gr};font-weight:700">${ytd24?fPct((ytd25-ytd24)/ytd24):'—'}</span></td>`:''}
   </tr>`;
   t.innerHTML=`<thead>${h}</thead><tbody>${b}</tbody>`;
 }
@@ -773,8 +882,6 @@ function buildTblM(){
   const t=document.getElementById('tblM');
   const rows=[
     {l:'Receita Bruta',k:'rb',bold:true,c:P.or},
-    {l:'  Honorários',k:'hon',src:'dre',sub:true},
-    {l:'  Extras',k:'ext',src:'dre',sub:true,gl:true},
     {l:'(−) Impostos',k:'imp',c:P.re},
     {l:'Receita Líquida',k:'rl',bold:true},
     {l:'(−) Captação',k:'cap',gl:true},
@@ -785,7 +892,7 @@ function buildTblM(){
     {l:'Margem %',k:'mbpct',pct:true,c:P.gr},
   ];
   const cmpH=showCmp?M.flatMap(m=>[m+' 25',m+' 24']):M;
-  let h=`<tr><th>Linha</th>${cmpH.map(m=>`<th>${m}</th>`).join('')}<th>YTD 25</th>${showCmp?'<th>YTD 24</th>':''}</tr>`;
+  let h=`<tr><th>Linha</th>${cmpH.map(m=>`<th>${m}</th>`).join('')}<th>Total 25</th>${showCmp?'<th>Total 24</th>':''}</tr>`;
   let b='';
   rows.forEach(r=>{
     const get=(dre,k)=>{
@@ -796,8 +903,8 @@ function buildTblM(){
     };
     const d25=r.k==='mbpct'?DRE25.mb.map((v,i)=>v/DRE25.rb[i]):DRE25[r.k]||[];
     const d24=r.k==='mbpct'?DRE24.mb.map((v,i)=>v/DRE24.rb[i]):DRE24[r.k]||[];
-    const ytd25v=r.pct?tot(d25)/7:tot(d25);
-    const ytd24v=r.pct?tot(d24)/7:tot(d24);
+    const ytd25v=r.pct?tot(d25)/M.length:tot(d25);
+    const ytd24v=r.pct?tot(d24)/M.length:tot(d24);
     const fmt=v=>r.pct?fP2(v):fBRL(v);
     let cells='';
     if(showCmp){
@@ -828,6 +935,7 @@ function sw(tab,btn){
   document.querySelectorAll('.content').forEach(p=>p.classList.remove('active'));
   document.getElementById('tab-'+tab).classList.add('active');
   activeTab=tab;
+  renderFilterUI();
   setTimeout(()=>{rendered[tab]=true;renders[tab]();},20);
 }
 
@@ -850,6 +958,8 @@ new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(()=>renders[activeTab]&
 
 // ── INIT ─────────────────────────────────────────────────────────────
 document.getElementById('gd').textContent=new Date().toLocaleDateString('pt-BR');
+fillSel('fFrom');fillSel('fTo');
+renderFilterUI();
 rendered['receitas']=true;
 renderR();
 </script>
